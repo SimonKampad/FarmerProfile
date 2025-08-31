@@ -1,0 +1,937 @@
+// // // // document.addEventListener('DOMContentLoaded', () => {
+// // // //     const onboardingSection = document.getElementById('onboarding-section');
+// // // //     const farmerId = localStorage.getItem('farmerId');
+
+// // // //     if (!farmerId) {
+// // // //         window.location.href = '/';
+// // // //         return;
+// // // //     }
+
+// // // //     // List of crops grown in Kerala for validation
+// // // //     const KERALA_CROPS = [
+// // // //         "Rubber", "Tea", "Coffee", "Cardamom", "Coconut", "Cashew", 
+// // // //         "Cocoa", "Black Pepper", "Nutmeg", "Cloves", "Cinnamon", "Allspice", 
+// // // //         "Mace", "Vanilla", "Ginger", "Turmeric", "Lemongrass",
+// // // //         "Rice", "Tapioca", "Yam", "Colocasia", "Sweet Potato",
+// // // //         "Banana", "Pineapple", "Mango", "Jackfruit", "Papaya", "Guava", 
+// // // //         "Sapota", "Passion Fruit", "Rambutan", "Durian", "Mangosteen", 
+// // // //         "Avocado", "Lime", "Lemon", "Watermelon", "Muskmelon", "Dragon Fruit",
+// // // //         "Bitter Gourd", "Snake Gourd", "Ridge Gourd", "Ash Gourd", "Pumpkin", 
+// // // //         "Cucumber", "Okra", "Drumstick", "Brinjal", "Tomato", "Chilli", 
+// // // //         "Onion", "Garlic", "Cabbage", "Cauliflower", "Carrot", "Beetroot", 
+// // // //         "Beans", "Spinach", "Curry Leaves", "Betel Leaf", "Ayurvedic Herbs"
+// // // //     ];
+
+// // // //     function isValidCrop(cropName) {
+// // // //         if (!cropName) return false;
+// // // //         const normalizedCrop = cropName.trim().toLowerCase();
+// // // //         return KERALA_CROPS.map(c => c.toLowerCase()).includes(normalizedCrop);
+// // // //     }
+
+// // // //     const questions = [
+// // // //         { key: 'name', prompt: "Let's start with your name. What should we call you?" },
+// // // //         { key: 'location', prompt: (name) => `Nice to meet you, ${name}! Where is your farm located?` },
+// // // //         { key: 'landSize', prompt: "How large is your plot of land? (e.g., 5 acres)" },
+// // // //         { key: 'mainCrop', prompt: "What is the main crop you are currently growing?" },
+// // // //         { key: 'irrigationMethod', prompt: "And finally, what is your primary irrigation method?" },
+// // // //     ];
+
+// // // //     let currentQuestionIndex = 0;
+// // // //     const farmerData = {};
+
+// // // //     function renderQuestion(errorMessage = '') {
+// // // //         const question = questions[currentQuestionIndex];
+// // // //         const prompt = typeof question.prompt === 'function' ? question.prompt(farmerData.name) : question.prompt;
+        
+// // // //         const errorMessageHtml = errorMessage 
+// // // //             ? `<p class="text-red-600 mb-4">${errorMessage}</p>`
+// // // //             : '';
+
+// // // //         onboardingSection.innerHTML = `
+// // // //             <form id="onboarding-form">
+// // // //                 <label for="answer-input" class="block text-xl font-semibold text-gray-800 mb-4">${prompt}</label>
+// // // //                 ${errorMessageHtml}
+// // // //                 <input type="text" id="answer-input" class="w-full p-3 border border-gray-300 rounded-lg text-lg mb-4 focus:outline-none focus:ring-2 focus:ring-green-500" required autofocus>
+// // // //                 <button type="submit" class="bg-green-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-green-700 transition-colors w-full mt-6">Next →</button>
+// // // //             </form>
+// // // //         `;
+// // // //         document.getElementById('onboarding-form').addEventListener('submit', handleFormSubmit);
+// // // //     }
+
+// // // //     function handleFormSubmit(e) {
+// // // //         e.preventDefault();
+// // // //         const answerInput = document.getElementById('answer-input');
+// // // //         const answer = answerInput.value.trim();
+
+// // // //         const currentKey = questions[currentQuestionIndex].key;
+        
+// // // //         // Save the current answer
+// // // //         farmerData[currentKey] = answer;
+
+// // // //         // Check for the mainCrop question and validate if the location is Kerala
+// // // //         if (currentKey === 'mainCrop') {
+// // // //             const normalizedLocation = farmerData.location.trim().toLowerCase();
+// // // //             if (normalizedLocation === 'kerala') {
+// // // //                 if (!isValidCrop(answer)) {
+// // // //                     const errorMessage = 'This crop may not be suitable for the Kerala region. Please choose a different crop.';
+// // // //                     renderQuestion(errorMessage);
+// // // //                     return; // Stop the function from proceeding
+// // // //                 }
+// // // //             }
+// // // //         }
+        
+// // // //         currentQuestionIndex++;
+        
+// // // //         if (currentQuestionIndex < questions.length) {
+// // // //             renderQuestion();
+// // // //         } else {
+// // // //             saveFarmerDetails();
+// // // //         }
+// // // //     }
+
+// // // //     async function saveFarmerDetails() {
+// // // //         onboardingSection.innerHTML = `<h2 class="text-2xl font-bold text-green-700">Saving your profile...</h2>`;
+// // // //         try {
+// // // //             const res = await fetch(`/api/update-farmer/${farmerId}`, {
+// // // //                 method: 'POST',
+// // // //                 headers: { 'Content-Type': 'application/json' },
+// // // //                 body: JSON.stringify(farmerData),
+// // // //             });
+// // // //             if (!res.ok) throw new Error('Failed to save details');
+// // // //             window.location.href = '/dashboard.html';
+// // // //         } catch (error) {
+// // // //             onboardingSection.innerHTML = `<h2 class="text-red-700">Error!</h2><p>Could not save details.</p>`;
+// // // //         }
+// // // //     }
+
+// // // //     renderQuestion();
+// // // // });
+
+// // // // import express from 'express';
+// // // // import mongoose from 'mongoose';
+// // // // import path from 'path';
+// // // // import bcrypt from 'bcryptjs';
+// // // // import fetch from 'node-fetch';
+// // // // import locations from './locations.json';// Import the locations data
+
+// // // // const app = express();
+// // // // const port = 3000;
+// // // // const mongoURI = "mongodb://127.0.0.1:27017/agricultureApp";
+
+// // // // // Middleware
+// // // // app.use(express.json());
+// // // // app.use(express.static(path.join(__dirname, 'public')));
+
+// // // // // --- Mongoose Schemas ---
+// // // // const farmerSchema = new mongoose.Schema({
+// // // //     email: { type: String, required: true, unique: true, lowercase: true },
+// // // //     password: { type: String, required: true },
+// // // //     name: String,
+// // // //     location: String,
+// // // //     farmDetails: [{
+// // // //         landSize: String,
+// // // //         mainCrop: String,
+// // // //         irrigationMethod: String,
+// // // //         sowingDate: Date,
+// // // //         createdAt: { type: Date, default: Date.now }
+// // // //     }],
+// // // //     createdAt: { type: Date, default: Date.now }
+// // // // });
+
+// // // // const Farmer = mongoose.model('Farmer', farmerSchema);
+
+// // // // const calendarSchema = new mongoose.Schema({
+// // // //     cropName: { type: String, required: true, unique: true },
+// // // //     activities: [{ stage: String, start_day: Number, end_day: Number, description: String, critical_info: String }]
+// // // // });
+// // // // const CropCalendar = mongoose.model('CropCalendar', calendarSchema);
+
+// // // // // --- Database Connection ---
+// // // // mongoose.connect(mongoURI)
+// // // //     .then(() => console.log("Successfully connected to MongoDB!"))
+// // // //     .catch(err => {
+// // // //         console.error("Database connection error:", err);
+// // // //         process.exit(1);
+// // // //     });
+
+// // // // // --- API Endpoints ---
+
+// // // // // User Registration
+// // // // app.post('/api/register', async (req, res) => {
+// // // //     try {
+// // // //         const { email, password } = req.body;
+// // // //         if (!email || !password) {
+// // // //             return res.status(400).json({ message: "Email and password are required." });
+// // // //         }
+// // // //         const existingFarmer = await Farmer.findOne({ email });
+// // // //         if (existingFarmer) {
+// // // //             return res.status(400).json({ message: "Email already in use." });
+// // // //         }
+// // // //         const hashedPassword = await bcrypt.hash(password, 10);
+// // // //         const newFarmer = new Farmer({ email, password: hashedPassword });
+// // // //         const savedFarmer = await newFarmer.save();
+// // // //         res.status(201).json({ message: "Registration successful!", farmerId: savedFarmer._id });
+// // // //     } catch (error) {
+// // // //         res.status(500).json({ message: "Server error during registration." });
+// // // //     }
+// // // // });
+
+// // // // // User Login
+// // // // app.post('/api/login', async (req, res) => {
+// // // //     try {
+// // // //         const { email, password } = req.body;
+// // // //         const farmer = await Farmer.findOne({ email });
+// // // //         if (!farmer) {
+// // // //             return res.status(404).json({ message: "Farmer not found with that email." });
+// // // //         }
+// // // //         const isMatch = await bcrypt.compare(password, farmer.password);
+// // // //         if (!isMatch) {
+// // // //             return res.status(400).json({ message: "Invalid password." });
+// // // //         }
+// // // //         res.status(200).json({ message: "Login successful!", farmerId: farmer._id, hasOnboarded: !!farmer.name });
+// // // //     } catch (error) {
+// // // //         res.status(500).json({ message: "Server error during login." });
+// // // //     }
+// // // // });
+
+// // // // // Update farmer with onboarding details
+// // // // app.post('/api/update-farmer/:id', async (req, res) => {
+// // // //     try {
+// // // //         const { name, location, landSize, mainCrop, irrigationMethod } = req.body;
+// // // //         const farmer = await Farmer.findByIdAndUpdate(
+// // // //             req.params.id,
+// // // //             {
+// // // //                 $set: { name, location },
+// // // //                 $push: { farmDetails: { landSize, mainCrop, irrigationMethod, sowingDate: new Date() } }
+// // // //             },
+// // // //             { new: true }
+// // // //         );
+// // // //         res.status(200).json({ message: "Farmer details updated!", farmer });
+// // // //     } catch (error) {
+// // // //         res.status(500).json({ message: "Error updating farmer details." });
+// // // //     }
+// // // // });
+
+// // // // // Get data for the logged-in farmer
+// // // // app.get('/api/farmer-data/:id', async (req, res) => {
+// // // //     try {
+// // // //         const farmer = await Farmer.findById(req.params.id).select('-password');
+// // // //         if (farmer) {
+// // // //             res.status(200).json(farmer);
+// // // //         } else {
+// // // //             res.status(404).json({ message: "Farmer data not found." });
+// // // //         }
+// // // //     } catch (error) {
+// // // //         res.status(500).json({ message: "Server error." });
+// // // //     }
+// // // // });
+
+// // // // // Get crop calendar
+// // // // app.get('/api/crop-calendar/:cropName', async (req, res) => {
+// // // //     try {
+// // // //         const calendar = await CropCalendar.findOne({ cropName: new RegExp(`^${req.params.cropName}$`, 'i') });
+// // // //         if (calendar) {
+// // // //             res.status(200).json(calendar);
+// // // //         } else {
+// // // //             res.status(404).json({ message: "Calendar not found for this crop." });
+// // // //         }
+// // // //     } catch (error) {
+// // // //         res.status(500).json({ message: "Server error." });
+// // // //     }
+// // // // });
+
+// // // // // --- NEW API Endpoint for Weather Data ---
+// // // // app.post('/api/get-weather', async (req, res) => {
+// // // //     const { location } = req.body; // e.g., "Solapur, Maharashtra"
+// // // //     if (!location) {
+// // // //         return res.status(400).json({ message: "Location is required." });
+// // // //     }
+
+// // // //     const [district, state] = location.split(',').map(s => s.trim());
+// // // //     const coords = locations[state] && locations[state][district];
+
+// // // //     if (!coords) {
+// // // //         return res.status(404).json({ message: "Coordinates not found for this location." });
+// // // //     }
+    
+// // // //     // NOTE: Replace with your actual OpenWeatherMap API key.
+// // // //     const apiKey = "adee59d19e74991904cc17bab968c06f"; 
+// // // //     const apiUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${coords.lat}&lon=${coords.lon}&appid=${apiKey}&units=metric`;
+
+// // // //     try {
+// // // //         const response = await fetch(apiUrl);
+// // // //         if (!response.ok) {
+// // // //             throw new Error(`Weather API error: ${response.statusText}`);
+// // // //         }
+// // // //         const weatherData = await response.json();
+// // // //         const dailyForecast = weatherData.list.filter(item => item.dt_txt.includes("12:00:00")).slice(0, 4);
+// // // //         res.status(200).json(dailyForecast);
+// // // //     } catch (error) {
+// // // //         console.error("Failed to fetch weather data:", error);
+// // // //         res.status(500).json({ message: "Failed to get weather forecast." });
+// // // //     }
+// // // // });
+
+
+// // // // // --- Start Server ---
+// // // // app.listen(port, () => {
+// // // //     console.log(`Server running at http://localhost:${port}`);
+// // // // });
+
+// // // const express = require('express');
+// // // const mongoose = require('mongoose');
+// // // const path = require('path');
+// // // const bcrypt = require('bcryptjs');
+// // // const fetch = require('node-fetch');
+// // // const locations = require('./locations.json'); // Import the locations data
+
+// // // const app = express();
+// // // const port = 3000;
+// // // const mongoURI = "mongodb://127.0.0.1:27017/agricultureApp";
+
+// // // // Middleware
+// // // app.use(express.json());
+// // // app.use(express.static(path.join(__dirname, 'public')));
+
+// // // // --- Mongoose Schemas ---
+// // // const farmerSchema = new mongoose.Schema({
+// // //     email: { type: String, required: true, unique: true, lowercase: true },
+// // //     password: { type: String, required: true },
+// // //     name: String,
+// // //     location: String,
+// // //     farmDetails: [{
+// // //         landSize: String,
+// // //         mainCrop: String,
+// // //         irrigationMethod: String,
+// // //         sowingDate: Date,
+// // //         createdAt: { type: Date, default: Date.now }
+// // //     }],
+// // //     createdAt: { type: Date, default: Date.now }
+// // // });
+
+// // // const Farmer = mongoose.model('Farmer', farmerSchema);
+
+// // // const calendarSchema = new mongoose.Schema({
+// // //     cropName: { type: String, required: true, unique: true },
+// // //     activities: [{ stage: String, start_day: Number, end_day: Number, description: String, critical_info: String }]
+// // // });
+// // // const CropCalendar = mongoose.model('CropCalendar', calendarSchema);
+
+// // // // --- Database Connection ---
+// // // mongoose.connect(mongoURI)
+// // //     .then(() => console.log("Successfully connected to MongoDB!"))
+// // //     .catch(err => {
+// // //         console.error("Database connection error:", err);
+// // //         process.exit(1);
+// // //     });
+
+// // // // --- API Endpoints ---
+
+// // // // User Registration
+// // // app.post('/api/register', async (req, res) => {
+// // //     try {
+// // //         const { email, password } = req.body;
+// // //         if (!email || !password) {
+// // //             return res.status(400).json({ message: "Email and password are required." });
+// // //         }
+// // //         const existingFarmer = await Farmer.findOne({ email });
+// // //         if (existingFarmer) {
+// // //             return res.status(400).json({ message: "Email already in use." });
+// // //         }
+// // //         const hashedPassword = await bcrypt.hash(password, 10);
+// // //         const newFarmer = new Farmer({ email, password: hashedPassword });
+// // //         const savedFarmer = await newFarmer.save();
+// // //         res.status(201).json({ message: "Registration successful!", farmerId: savedFarmer._id });
+// // //     } catch (error) {
+// // //         res.status(500).json({ message: "Server error during registration." });
+// // //     }
+// // // });
+
+// // // // User Login
+// // // app.post('/api/login', async (req, res) => {
+// // //     try {
+// // //         const { email, password } = req.body;
+// // //         const farmer = await Farmer.findOne({ email });
+// // //         if (!farmer) {
+// // //             return res.status(404).json({ message: "Farmer not found with that email." });
+// // //         }
+// // //         const isMatch = await bcrypt.compare(password, farmer.password);
+// // //         if (!isMatch) {
+// // //             return res.status(400).json({ message: "Invalid password." });
+// // //         }
+// // //         res.status(200).json({ message: "Login successful!", farmerId: farmer._id, hasOnboarded: !!farmer.name });
+// // //     } catch (error) {
+// // //         res.status(500).json({ message: "Server error during login." });
+// // //     }
+// // // });
+
+// // // // Update farmer with onboarding details
+// // // app.post('/api/update-farmer/:id', async (req, res) => {
+// // //     try {
+// // //         const { name, location, landSize, mainCrop, irrigationMethod } = req.body;
+// // //         const farmer = await Farmer.findByIdAndUpdate(
+// // //             req.params.id,
+// // //             {
+// // //                 $set: { name, location },
+// // //                 $push: { farmDetails: { landSize, mainCrop, irrigationMethod, sowingDate: new Date() } }
+// // //             },
+// // //             { new: true }
+// // //         );
+// // //         res.status(200).json({ message: "Farmer details updated!", farmer });
+// // //     } catch (error) {
+// // //         res.status(500).json({ message: "Error updating farmer details." });
+// // //     }
+// // // });
+
+// // // // Get data for the logged-in farmer
+// // // app.get('/api/farmer-data/:id', async (req, res) => {
+// // //     try {
+// // //         const farmer = await Farmer.findById(req.params.id).select('-password');
+// // //         if (farmer) {
+// // //             res.status(200).json(farmer);
+// // //         } else {
+// // //             res.status(404).json({ message: "Farmer data not found." });
+// // //         }
+// // //     } catch (error) {
+// // //         res.status(500).json({ message: "Server error." });
+// // //     }
+// // // });
+
+// // // // Get crop calendar
+// // // app.get('/api/crop-calendar/:cropName', async (req, res) => {
+// // //     try {
+// // //         const calendar = await CropCalendar.findOne({ cropName: new RegExp(`^${req.params.cropName}$`, 'i') });
+// // //         if (calendar) {
+// // //             res.status(200).json(calendar);
+// // //         } else {
+// // //             res.status(404).json({ message: "Calendar not found for this crop." });
+// // //         }
+// // //     } catch (error) {
+// // //         res.status(500).json({ message: "Server error." });
+// // //     }
+// // // });
+
+// // // // --- NEW API Endpoint for Weather Data ---
+// // // app.post('/api/get-weather', async (req, res) => {
+// // //     const { location } = req.body; // e.g., "Solapur, Maharashtra"
+// // //     if (!location) {
+// // //         return res.status(400).json({ message: "Location is required." });
+// // //     }
+
+// // //     const [district, state] = location.split(',').map(s => s.trim());
+// // //     const coords = locations[state] && locations[state][district];
+// // //     console.log("Coordinates:", coords);
+
+// // //     if (!coords) {
+// // //         return res.status(404).json({ message: "Coordinates not found for this location." });
+// // //     }
+    
+// // //     // NOTE: Replace with your actual OpenWeatherMap API key.
+// // //     const apiKey = "adee59d19e74991904cc17bab968c06f"; 
+// // //     const apiUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${coords.lat}&lon=${coords.lon}&appid=${apiKey}&units=metric`;
+
+// // //     try {
+// // //         const response = await fetch(apiUrl);
+// // //         if (!response.ok) {
+// // //             throw new Error(`Weather API error: ${response.statusText}`);
+// // //         }
+// // //         const weatherData = await response.json();
+// // //         const dailyForecast = weatherData.list.filter(item => item.dt_txt.includes("12:00:00")).slice(0, 4);
+// // //         res.status(200).json(dailyForecast);
+// // //     } catch (error) {
+// // //         console.error("Failed to fetch weather data:", error);
+// // //         res.status(500).json({ message: "Failed to get weather forecast." });
+// // //     }
+// // // });
+
+
+// // // // --- Start Server ---
+// // // app.listen(port, () => {
+// // //     console.log(`Server running at http://localhost:${port}`);
+// // // });
+
+
+// // document.addEventListener('DOMContentLoaded', () => {
+// //     const onboardingSection = document.getElementById('onboarding-section');
+// //     const farmerId = localStorage.getItem('farmerId');
+
+// //     if (!farmerId) {
+// //         window.location.href = '/';
+// //         return;
+// //     }
+
+// //     // --- CROP AND LOCATION DATA (all in one file) ---
+// //     const KERALA_CROPS = [
+// //         "Rubber", "Tea", "Coffee", "Cardamom", "Coconut", "Cashew", 
+// //         "Cocoa", "Black Pepper", "Nutmeg", "Cloves", "Cinnamon", "Allspice", 
+// //         "Mace", "Vanilla", "Ginger", "Turmeric", "Lemongrass", "Rice", 
+// //         "Tapioca", "Yam", "Colocasia", "Sweet Potato", "Banana", "Pineapple", 
+// //         "Mango", "Jackfruit", "Papaya", "Guava", "Sapota", "Passion Fruit", 
+// //         "Rambutan", "Durian", "Mangosteen", "Avocado", "Lime", "Lemon", 
+// //         "Watermelon", "Muskmelon", "Dragon Fruit", "Bitter Gourd", 
+// //         "Snake Gourd", "Ridge Gourd", "Ash Gourd", "Pumpkin", "Cucumber", 
+// //         "Okra", "Drumstick", "Brinjal", "Tomato", "Chilli", "Onion", 
+// //         "Garlic", "Cabbage", "Cauliflower", "Carrot", "Beetroot", "Beans", 
+// //         "Spinach", "Curry Leaves", "Betel Leaf", "Ayurvedic Herbs"
+// //     ];
+
+// //     const INDIAN_STATES_AND_DISTRICTS = {
+// //         "Andhra Pradesh": ["Anantapur", "Chittoor", "East Godavari", "Guntur", "Krishna", "Kurnool", "Prakasam", "Srikakulam", "Visakhapatnam", "Vizianagaram", "West Godavari", "YSR Kadapa"],
+// //         "Arunachal Pradesh": ["Anjaw", "Changlang", "East Kameng", "East Siang", "Kamle", "Kra Daadi", "Kurung Kumey", "Lepa Rada", "Lohit", "Longding", "Lower Dibang Valley", "Lower Siang", "Lower Subansiri", "Namsai", "Pakke Kessang", "Papum Pare", "Shi Yomi", "Siang", "Tawang", "Tirap", "Upper Dibang Valley", "Upper Siang", "Upper Subansiri", "West Kameng", "West Siang"],
+// //         "Assam": ["Baksa", "Barpeta", "Biswanath", "Bongaigaon", "Cachar", "Charaideo", "Chirang", "Darrang", "Dhemaji", "Dhubri", "Dibrugarh", "Dima Hasao", "Goalpara", "Golaghat", "Hailakandi", "Hojai", "Jorhat", "Kamrup Metropolitan", "Kamrup", "Karbi Anglong", "Karimganj", "Kokrajhar", "Lakhimpur", "Majuli", "Morigaon", "Nagaon", "Nalbari", "Sivasagar", "Sonitpur", "South Salmara-Mankachar", "Tinsukia", "Udalguri", "West Karbi Anglong"],
+// //         "Bihar": ["Araria", "Arwal", "Aurangabad", "Banka", "Begusarai", "Bhagalpur", "Bhojpur", "Buxar", "Darbhanga", "East Champaran", "Gaya", "Gopalganj", "Jamui", "Jehanabad", "Kaimur", "Katihar", "Khagaria", "Kishanganj", "Lakhisarai", "Madhepura", "Madhubani", "Munger", "Muzaffarpur", "Nalanda", "Nawada", "Patna", "Purnia", "Rohtas", "Saharsa", "Samastipur", "Saran", "Sheikhpura", "Sheohar", "Sitamarhi", "Siwan", "Supaul", "Vaishali", "West Champaran"],
+// //         "Chhattisgarh": ["Balod", "Baloda Bazar", "Balrampur", "Bastar", "Bemetara", "Bijapur", "Bilaspur", "Dantewada", "Dhamtari", "Durg", "Gariaband", "Gaurela-Pendra-Marwahi", "Janjgir-Champa", "Jashpur", "Kabirdham", "Kanker", "Kondagaon", "Korba", "Koriya", "Mahasamund", "Mungeli", "Narayanpur", "Raigarh", "Raipur", "Rajnandgaon", "Sukma", "Surajpur", "Surguja"],
+// //         "Goa": ["North Goa", "South Goa"],
+// //         "Gujarat": ["Ahmedabad", "Amreli", "Anand", "Aravalli", "Banaskantha", "Bharuch", "Bhavnagar", "Botad", "Chhota Udaipur", "Dahod", "Dang", "Devbhoomi Dwarka", "Gandhinagar", "Gir Somnath", "Jamnagar", "Junagadh", "Kheda", "Kutch", "Mahisagar", "Mehsana", "Morbi", "Narmada", "Navsari", "Panchmahal", "Patan", "Porbandar", "Rajkot", "Sabarkantha", "Surat", "Surendranagar", "Tapi", "Vadodara", "Valsad"],
+// //         "Haryana": ["Ambala", "Bhiwani", "Charkhi Dadri", "Faridabad", "Fatehabad", "Gurugram", "Hisar", "Jhajjar", "Jind", "Kaithal", "Karnal", "Kurukshetra", "Mahendragarh", "Nuh", "Palwal", "Panchkula", "Panipat", "Rewari", "Rohtak", "Sirsa", "Sonipat", "Yamunanagar"],
+// //         "Himachal Pradesh": ["Bilaspur", "Chamba", "Hamirpur", "Kangra", "Kinnaur", "Kullu", "Lahaul and Spiti", "Mandi", "Shimla", "Sirmaur", "Solan", "Una"],
+// //         "Jammu and Kashmir": ["Anantnag", "Bandipora", "Baramulla", "Budgam", "Doda", "Ganderbal", "Jammu", "Kathua", "Kishtwar", "Kulgam", "Kupwara", "Poonch", "Pulwama", "Rajouri", "Ramban", "Reasi", "Samba", "Shopian", "Srinagar", "Udhampur"],
+// //         "Jharkhand": ["Bokaro", "Chatra", "Deoghar", "Dhanbad", "Dumka", "East Singhbhum", "Garhwa", "Giridih", "Godda", "Gumla", "Hazaribagh", "Jamtara", "Khunti", "Koderma", "Latehar", "Lohardaga", "Pakur", "Palamu", "Ramgarh", "Ranchi", "Sahebganj", "Seraikela-Kharsawan", "Simdega", "West Singhbhum"],
+// //         "Karnataka": ["Bagalkot", "Ballari", "Belagavi", "Bengaluru Rural", "Bengaluru Urban", "Bidar", "Chamarajanagar", "Chikkaballapur", "Chikkamagaluru", "Chitradurga", "Dakshina Kannada", "Davangere", "Dharwad", "Gadag", "Kalaburagi", "Hassan", "Haveri", "Kodagu", "Kolar", "Koppal", "Mandya", "Mysuru", "Raichur", "Ramanagara", "Shivamogga", "Tumakuru", "Udupi", "Uttara Kannada", "Vijayapura", "Yadgir"],
+// //         "Kerala": ["Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam", "Kottayam", "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta", "Thiruvananthapuram", "Thrissur", "Wayanad"],
+// //         "Madhya Pradesh": ["Agar Malwa", "Alirajpur", "Anuppur", "Ashoknagar", "Balaghat", "Barwani", "Betul", "Bhind", "Bhopal", "Burhanpur", "Chhatarpur", "Chhindwara", "Damoh", "Datia", "Dewas", "Dhar", "Dindori", "Guna", "Gwalior", "Harda", "Hoshangabad", "Indore", "Jabalpur", "Jhabua", "Katni", "Khandwa", "Khargone", "Mandla", "Mandsaur", "Morena", "Narsinghpur", "Neemuch", "Panna", "Raisen", "Rajgarh", "Ratlam", "Rewa", "Sagar", "Satna", "Sehore", "Seoni", "Shahdol", "Shajapur", "Sheopur", "Shivpuri", "Sidhi", "Singrauli", "Tikamgarh", "Ujjain", "Umaria", "Vidisha"],
+// //         "Maharashtra": ["Ahmednagar", "Akola", "Amravati", "Aurangabad", "Beed", "Bhandara", "Buldhana", "Chandrapur", "Dhule", "Gadchiroli", "Gondia", "Hingoli", "Jalgaon", "Jalna", "Kolhapur", "Latur", "Mumbai City", "Mumbai Suburban", "Nagpur", "Nanded", "Nandurbar", "Nashik", "Osmanabad", "Palghar", "Parbhani", "Pune", "Raigad", "Ratnagiri", "Sangli", "Satara", "Sindhudurg", "Solapur", "Thane", "Wardha", "Washim", "Yavatmal"],
+// //         "Manipur": ["Bishnupur", "Chandel", "Churachandpur", "Imphal East", "Imphal West", "Jiribam", "Kakching", "Kamjong", "Kangpokpi", "Noney", "Pherzawl", "Senapati", "Tamenglong", "Tengnoupal", "Thoubal", "Ukhrul"],
+// //         "Meghalaya": ["East Garo Hills", "East Jaintia Hills", "East Khasi Hills", "North Garo Hills", "Ri Bhoi", "South Garo Hills", "South West Garo Hills", "South West Khasi Hills", "West Garo Hills", "West Jaintia Hills", "West Khasi Hills"],
+// //         "Mizoram": ["Aizawl", "Champhai", "Hnahthial", "Kolasib", "Lawngtlai", "Lunglei", "Mamit", "Saiha", "Serchhip"],
+// //         "Nagaland": ["Dimapur", "Kiphire", "Kohima", "Longleng", "Mokokchung", "Mon", "Peren", "Phek", "Tuensang", "Wokha", "Zunheboto"],
+// //         "Odisha": ["Angul", "Balangir", "Balasore", "Bargarh", "Bhadrak", "Boudh", "Cuttack", "Debagarh", "Dhenkanal", "Gajapati", "Ganjam", "Jagatsinghpur", "Jajpur", "Jharsuguda", "Kalahandi", "Kandhamal", "Kendrapara", "Kendujhar", "Khordha", "Koraput", "Malkangiri", "Mayurbhanj", "Nabarangpur", "Nayagarh", "Nuapada", "Puri", "Rayagada", "Sambalpur", "Subarnapur", "Sundargarh"],
+// //         "Punjab": ["Amritsar", "Barnala", "Bathinda", "Faridkot", "Fatehgarh Sahib", "Fazilka", "Ferozepur", "Gurdaspur", "Hoshiarpur", "Jalandhar", "Kapurthala", "Ludhiana", "Mansa", "Moga", "Muktsar", "Pathankot", "Patiala", "Rupnagar", "Sahibzada Ajit Singh Nagar", "Sangrur", "Shahid Bhagat Singh Nagar", "Sri Muktsar Sahib", "Tarn Taran"],
+// //         "Rajasthan": ["Ajmer", "Alwar", "Banswara", "Baran", "Barmer", "Bharatpur", "Bhilwara", "Bikaner", "Bundi", "Chittorgarh", "Churu", "Dausa", "Dholpur", "Dungarpur", "Hanumangarh", "Jaipur", "Jaisalmer", "Jalore", "Jhalawar", "Jhunjhunu", "Jodhpur", "Karauli", "Kota", "Nagaur", "Pali", "Pratapgarh", "Rajsamand", "Sawai Madhopur", "Sikar", "Sirohi", "Sri Ganganagar", "Tonk", "Udaipur"],
+// //         "Sikkim": ["East Sikkim", "North Sikkim", "South Sikkim", "West Sikkim"],
+// //         "Tamil Nadu": ["Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore", "Dharmapuri", "Dindigul", "Erode", "Kallakurichi", "Kanchipuram", "Kanyakumari", "Karur", "Krishnagiri", "Madurai", "Mayiladuthurai", "Nagapattinam", "Namakkal", "Nilgiris", "Perambalur", "Pudukkottai", "Ramanathapuram", "Ranipet", "Salem", "Sivaganga", "Tenkasi", "Thanjavur", "Theni", "Thoothukudi", "Tiruchirappalli", "Tirunelveli", "Tirupattur", "Tiruppur", "Tiruvallur", "Tiruvannamalai", "Tiruvarur", "Vellore", "Viluppuram", "Virudhunagar"],
+// //         "Telangana": ["Adilabad", "Bhadradri Kothagudem", "Hyderabad", "Jagtial", "Jangaon", "Jayashankar Bhupalpally", "Jogulamba Gadwal", "Kamareddy", "Karimnagar", "Khammam", "Komaram Bheem", "Mahabubabad", "Mahabubnagar", "Mancherial", "Medak", "Medchal–Malkajgiri", "Nagarkurnool", "Nalgonda", "Narayanpet", "Nirmal", "Nizamabad", "Peddapalli", "Rajanna Sircilla", "Ranga Reddy", "Sangareddy", "Siddipet", "Suryapet", "Vikarabad", "Wanaparthy", "Warangal Rural", "Warangal Urban", "Yadadri Bhuvanagiri"],
+// //         "Tripura": ["Dhalai", "Gomati", "Khowai", "North Tripura", "Sepahijala", "South Tripura", "Unakoti", "West Tripura"],
+// //         "Uttar Pradesh": ["Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya", "Azamgarh", "Badaun", "Baghpat", "Bahraich", "Ballia", "Balrampur", "Banda", "Barabanki", "Bareilly", "Basti", "Bijnor", "Budaun", "Bulandshahr", "Chandauli", "Chitrakoot", "Deoria", "Etah", "Etawah", "Farrukhabad", "Fatehpur", "Firozabad", "Gautam Buddha Nagar", "Ghaziabad", "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur", "Hapur", "Hardoi", "Hathras", "Jalaun", "Jaunpur", "Jhansi", "Kannauj", "Kanpur Dehat", "Kanpur Nagar", "Kasganj", "Kaushambi", "Kheri", "Kushinagar", "Lakhimpur Kheri", "Lalitpur", "Lucknow", "Maharajganj", "Mahoba", "Mainpuri", "Mathura", "Mau", "Meerut", "Mirzapur", "Moradabad", "Muzaffarnagar", "Pilibhit", "Pratapgarh", "Prayagraj", "Raebareli", "Rampur", "Saharanpur", "Sambhal", "Sant Kabir Nagar", "Shahjahanpur", "Shamli", "Shrawasti", "Siddharthnagar", "Sitapur", "Sonbhadra", "Sultanpur", "Unnao", "Varanasi"],
+// //         "Uttarakhand": ["Almora", "Bageshwar", "Chamoli", "Champawat", "Dehradun", "Haridwar", "Nainital", "Pauri Garhwal", "Pithoragarh", "Rudraprayag", "Tehri Garhwal", "Udham Singh Nagar", "Uttarkashi"],
+// //         "West Bengal": ["Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur", "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri", "Jhargram", "Kalimpong", "Kolkata", "Malda", "Murshidabad", "Nadia", "North 24 Parganas", "Paschim Bardhaman", "Paschim Medinipur", "Purba Bardhaman", "Purba Medinipur", "Purulia", "South 24 Parganas", "Uttar Dinajpur"]
+// //     };
+
+// //     function isValidCrop(cropName) {
+// //         if (!cropName) return false;
+// //         const normalizedCrop = cropName.trim().toLowerCase();
+// //         return KERALA_CROPS.map(c => c.toLowerCase()).includes(normalizedCrop);
+// //     }
+
+// //     const questions = [
+// //         { key: 'name', prompt: "Let's start with your name. What should we call you?" },
+// //         { key: 'location', prompt: (name) => `Nice to meet you, ${name}! Where is your farm located?` },
+// //         { key: 'landSize', prompt: "How large is your plot of land? (e.g., 5 acres)" },
+// //         { key: 'mainCrop', prompt: "What is the main crop you are currently growing?" },
+// //         { key: 'irrigationMethod', prompt: "And finally, what is your primary irrigation method?" },
+// //     ];
+
+// //     let currentQuestionIndex = 0;
+// //     const farmerData = {};
+
+// //     function renderLocationDropdowns() {
+// //         const states = Object.keys(INDIAN_STATES_AND_DISTRICTS).sort();
+// //         const stateSelect = document.getElementById('state-select');
+// //         const districtSelect = document.getElementById('district-select');
+
+// //         // Populate states dropdown
+// //         states.forEach(state => {
+// //             const option = document.createElement('option');
+// //             option.value = state;
+// //             option.textContent = state;
+// //             stateSelect.appendChild(option);
+// //         });
+
+// //         // Event listener for state change
+// //         stateSelect.addEventListener('change', () => {
+// //             const selectedState = stateSelect.value;
+// //             const districts = INDIAN_STATES_AND_DISTRICTS[selectedState] || [];
+            
+// //             // Clear and populate districts dropdown
+// //             districtSelect.innerHTML = '<option value="">Select District</option>'; // Reset districts
+// //             districts.forEach(district => {
+// //                 const option = document.createElement('option');
+// //                 option.value = district;
+// //                 option.textContent = district;
+// //                 districtSelect.appendChild(option);
+// //             });
+// //         });
+
+// //         // Trigger change event to populate districts for the default state
+// //         stateSelect.value = "Kerala"; // Set default to Kerala
+// //         stateSelect.dispatchEvent(new Event('change'));
+// //     }
+
+// //     function renderQuestion(errorMessage = '') {
+// //         const question = questions[currentQuestionIndex];
+// //         const prompt = typeof question.prompt === 'function' ? question.prompt(farmerData.name) : question.prompt;
+        
+// //         const errorMessageHtml = errorMessage 
+// //             ? `<p class="text-red-600 mb-4">${errorMessage}</p>`
+// //             : '';
+
+// //         if (question.key === 'location') {
+// //             onboardingSection.innerHTML = `
+// //                 <form id="onboarding-form">
+// //                     <label class="block text-xl font-semibold text-gray-800 mb-4">${prompt}</label>
+// //                     ${errorMessageHtml}
+// //                     <div class="space-y-4 mb-4">
+// //                         <div>
+// //                             <label for="state-select" class="block text-sm font-medium text-gray-700">State</label>
+// //                             <select id="state-select" class="w-full p-3 border border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+// //                                 <option value="">Select State</option>
+// //                             </select>
+// //                         </div>
+// //                         <div>
+// //                             <label for="district-select" class="block text-sm font-medium text-gray-700">District</label>
+// //                             <select id="district-select" class="w-full p-3 border border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+// //                                 <option value="">Select District</option>
+// //                             </select>
+// //                         </div>
+// //                     </div>
+// //                     <button type="submit" class="bg-green-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-green-700 transition-colors w-full mt-6">Next →</button>
+// //                 </form>
+// //             `;
+// //             renderLocationDropdowns();
+// //         } else {
+// //             onboardingSection.innerHTML = `
+// //                 <form id="onboarding-form">
+// //                     <label for="answer-input" class="block text-xl font-semibold text-gray-800 mb-4">${prompt}</label>
+// //                     ${errorMessageHtml}
+// //                     <input type="text" id="answer-input" class="w-full p-3 border border-gray-300 rounded-lg text-lg mb-4 focus:outline-none focus:ring-2 focus:ring-green-500" required autofocus>
+// //                     <button type="submit" class="bg-green-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-green-700 transition-colors w-full mt-6">Next →</button>
+// //                 </form>
+// //             `;
+// //         }
+// //         document.getElementById('onboarding-form').addEventListener('submit', handleFormSubmit);
+// //     }
+
+// //     function handleFormSubmit(e) {
+// //         e.preventDefault();
+// //         const currentKey = questions[currentQuestionIndex].key;
+
+// //         let answer;
+// //         if (currentKey === 'location') {
+// //             const state = document.getElementById('state-select').value;
+// //             const district = document.getElementById('district-select').value;
+// //             if (!state || !district) {
+// //                 renderQuestion('Please select both a state and a district.');
+// //                 return;
+// //             }
+// //             // Combine state and district into a single string to match schema
+// //             answer = `${district}, ${state}`;
+// //             console.log("Selected Location:", answer);
+// //         } else {
+// //             const answerInput = document.getElementById('answer-input');
+// //             answer = answerInput.value.trim();
+// //         }
+        
+// //         // Save the current answer
+// //         farmerData[currentKey] = answer;
+
+// //         // Check for the mainCrop question and validate if the location is Kerala
+// //         if (currentKey === 'mainCrop') {
+// //             const normalizedLocation = farmerData.location.trim().toLowerCase();
+// //             if (normalizedLocation.includes('kerala')) {
+// //                 if (!isValidCrop(answer)) {
+// //                     const errorMessage = 'This crop may not be suitable for the Kerala region. Please choose a different crop.';
+// //                     renderQuestion(errorMessage);
+// //                     return;
+// //                 }
+// //             }
+// //         }
+        
+// //         currentQuestionIndex++;
+        
+// //         if (currentQuestionIndex < questions.length) {
+// //             renderQuestion();
+// //         } else {
+// //             saveFarmerDetails();
+// //         }
+// //     }
+
+// //     async function saveFarmerDetails() {
+// //         onboardingSection.innerHTML = `<h2 class="text-2xl font-bold text-green-700">Saving your profile...</h2>`;
+// //         try {
+// //             const res = await fetch(`/api/update-farmer/${farmerId}`, {
+// //                 method: 'POST',
+// //                 headers: { 'Content-Type': 'application/json' },
+// //                 body: JSON.stringify(farmerData),
+// //             });
+// //             if (!res.ok) throw new Error('Failed to save details');
+// //             window.location.href = '/dashboard.html';
+// //         } catch (error) {
+// //             onboardingSection.innerHTML = `<h2 class="text-red-700">Error!</h2><p>Could not save details.</p>`;
+// //         }
+// //     }
+
+// //     renderQuestion();
+// // });
+
+// document.addEventListener('DOMContentLoaded', () => {
+//     const leftSidebar = document.getElementById('left-sidebar');
+//     const rightSidebar = document.getElementById('right-sidebar');
+//     const menuToggleBtn = document.getElementById('menu-toggle-btn');
+//     const profileToggleBtn = document.getElementById('profile-toggle-btn');
+//     const overlay = document.getElementById('overlay');
+//     const dashboardContent = document.getElementById('dashboard-content');
+//     const userAvatar = document.getElementById('user-avatar');
+    
+//     const farmerId = localStorage.getItem('farmerId');
+//     if (!farmerId) {
+//         window.location.href = '/';
+//         return;
+//     }
+
+//     let farmerData = {};
+
+//     async function initializeDashboard() {
+//         try {
+//             const response = await fetch(`/api/farmer-data/${farmerId}`);
+//             if (!response.ok) {
+//                 const errorData = await response.json();
+//                 throw new Error(errorData.message || 'Could not fetch farmer data');
+//             }
+//             farmerData = await response.json();
+            
+//             if (!farmerData.name) {
+//                 window.location.href = '/onboarding.html';
+//                 return;
+//             }
+
+//             populateDashboard();
+
+//             const latestFarmDetails = farmerData.farmDetails[farmerData.farmDetails.length - 1];
+//             if (latestFarmDetails && latestFarmDetails.mainCrop) {
+//                 fetchAndRenderCalendar(latestFarmDetails.mainCrop, latestFarmDetails.sowingDate);
+//             }
+//             if (farmerData.location) {
+//                 fetchAndRenderWeather(farmerData.location);
+//             }
+//         } catch (error) {
+//             dashboardContent.innerHTML = `<p class="text-red-500 font-semibold">Error: ${error.message}. Please try logging in again.</p>`;
+//         }
+//     }
+
+//     function populateDashboard() {
+//         userAvatar.src = `https://placehold.co/40x40/28A745/FFFFFF?text=${farmerData.name.charAt(0)}`;
+//         renderLeftSidebar();
+//         renderRightSidebar();
+//         renderMainContent();
+//     }
+
+//     function renderLeftSidebar() {
+//         leftSidebar.innerHTML = `
+//             <div class="text-2xl font-bold mb-10 px-2">agri cultur</div>
+//             <nav class="flex-grow">
+//                 <ul>
+//                     <li class="mb-2"><a href="#" class="flex items-center p-3 rounded-lg transition-colors bg-[#D4EDDA] text-[#155724] border-l-4 border-[#28A745]"><span class="material-icons mr-3">dashboard</span>Dashboard</a></li>
+//                     <li class="mb-2"><a href="#" class="flex items-center p-3 rounded-lg transition-colors hover:bg-gray-700"><span class="material-icons mr-3">analytics</span>Analytics</a></li>
+//                     <li class="mb-2"><a href="#" class="flex items-center p-3 rounded-lg transition-colors hover:bg-gray-700"><span class="material-icons mr-3">grass</span>Fields</a></li>
+//                     <li class="mb-2"><a href="#" class="flex items-center p-3 rounded-lg transition-colors hover:bg-gray-700"><span class="material-icons mr-3">agriculture</span>Harvesting</a></li>
+//                     <li class="mb-2"><a href="#" class="flex items-center p-3 rounded-lg transition-colors hover:bg-gray-700"><span class="material-icons mr-3">account_balance_wallet</span>Finances</a></li>
+//                     <li class="mb-2"><a href="#" class="flex items-center p-3 rounded-lg transition-colors hover:bg-gray-700"><span class="material-icons mr-3">wb_sunny</span>Weather</a></li>
+//                     <li><a href="#" class="flex items-center p-3 rounded-lg transition-colors hover:bg-gray-700"><span class="material-icons mr-3">settings</span>Settings</a></li>
+//                 </ul>
+//             </nav>
+//             <div><a href="/" id="logout-btn" class="flex items-center p-3 rounded-lg transition-colors hover:bg-gray-700"><span class="material-icons mr-3">logout</span>Logout</a></div>
+//         `;
+//         document.getElementById('logout-btn').addEventListener('click', () => {
+//             localStorage.removeItem('farmerId');
+//             window.location.href = '/';
+//         });
+//     }
+
+//     function renderRightSidebar() {
+//         const latestFarmDetails = farmerData.farmDetails[farmerData.farmDetails.length - 1] || {};
+//         rightSidebar.innerHTML = `
+//             <div class="p-6 flex flex-col h-full">
+//                 <div class="flex justify-between items-center mb-8">
+//                     <h3 class="font-bold text-xl">Profile</h3>
+//                     <button id="close-profile-btn" class="text-gray-500"><span class="material-icons">close</span></button>
+//                 </div>
+//                 <div class="flex flex-col items-center text-center border-b pb-6">
+//                     <img alt="User avatar" class="w-20 h-20 rounded-full mb-4" src="${userAvatar.src}" />
+//                     <h4 class="font-semibold text-lg">${farmerData.name}</h4>
+//                     <p class="text-sm text-gray-500">${farmerData.location}</p>
+//                 </div>
+//                 <div class="mt-8">
+//                     <h3 class="font-bold text-xl mb-4">Current Farm Details</h3>
+//                     <ul class="space-y-2 text-sm">
+//                         <li><strong>Land Size:</strong> ${latestFarmDetails.landSize || 'N/A'}</li>
+//                         <li><strong>Main Crop:</strong> ${latestFarmDetails.mainCrop || 'N/A'}</li>
+//                         <li><strong>Irrigation:</strong> ${latestFarmDetails.irrigationMethod || 'N/A'}</li>
+//                     </ul>
+//                 </div>
+//                 <div class="mt-4 flex-grow overflow-y-auto">
+//                     <h3 class="font-bold text-lg mb-2">Previous Crops</h3>
+//                     <ul class="space-y-1 text-sm text-gray-600">
+//                         ${farmerData.farmDetails.slice(0, -1).map(fd => `<li>- ${fd.mainCrop}</li>`).join('') || '<li>No previous crops logged.</li>'}
+//                     </ul>
+//                 </div>
+//             </div>
+//         `;
+//         document.getElementById('close-profile-btn').addEventListener('click', toggleRightSidebar);
+//     }
+
+//     function renderMainContent() {
+//         const latestFarmDetails = farmerData.farmDetails[farmerData.farmDetails.length - 1] || {};
+//         dashboardContent.innerHTML = `
+//             <section>
+//                 <h2 class="text-xl font-semibold mb-4">Summary</h2>
+//                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+//                     <div class="bg-gray-50 p-6 rounded-2xl">
+//                         <div><p class="text-gray-500">${latestFarmDetails.mainCrop || 'Main Crop'}</p><p class="text-sm text-gray-400">Total production</p></div>
+//                         <p class="text-3xl font-bold mt-2">125 <span class="text-lg font-medium">Tons</span></p>
+//                     </div>
+//                    <div class="bg-gray-50 p-6 rounded-2xl">
+//                         <div><p class="text-gray-500">Target Profit</p><p class="text-sm text-gray-400">This Season</p></div>
+//                         <p class="text-3xl font-bold mt-2">$25,000</p>
+//                     </div>
+//                     <div class="col-span-1 md:col-span-2 bg-gray-50 p-6 rounded-2xl" id="weather-container">
+//                        <p class="text-gray-500">Loading weather...</p>
+//                     </div>
+//                 </div>
+//             </section>
+//             <section class="mt-8">
+//                 <h2 class="text-xl font-semibold mb-4">Manage your farm</h2>
+//                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+//                     <div class="lg:col-span-2 rounded-2xl overflow-hidden h-64 lg:h-auto"><img alt="Cornfield" class="w-full h-full object-cover" src="https://images.pexels.com/photos/18720483/pexels-photo-18720483.jpeg"/></div>
+//                     <div class="grid grid-cols-2 gap-4">
+//                         <div class="bg-gray-50 p-4 rounded-2xl text-center"><p>25 June</p><p class="text-3xl font-bold">29°</p><p>Thunderstorm</p></div><div class="bg-gray-50 p-4 rounded-2xl text-center"><p>26 June</p><p class="text-3xl font-bold">32°</p><p>Rainy cloudy</p></div><div class="bg-gray-50 p-4 rounded-2xl text-center"><p>27 June</p><p class="text-3xl font-bold">39°</p><p>Semi sunny</p></div><div class="bg-gray-50 p-4 rounded-2xl text-center"><p>28 June</p><p class="text-3xl font-bold">42°</p><p>Sunny</p></div>
+//                     </div>
+//                 </div>
+//             </section>
+//             <section id="calendar-container" class="mt-8"></section>
+//         `;
+//     }
+
+//     async function fetchAndRenderCalendar(cropName, sowingDate) {
+//         try {
+//             const calendarResponse = await fetch(`/api/crop-calendar/${cropName}`);
+//             if (!calendarResponse.ok) throw new Error('Calendar not found');
+//             const calendarData = await calendarResponse.json();
+//             renderCropCalendar(calendarData.activities, new Date(sowingDate));
+//         } catch (error) {
+//             const calendarContainer = document.getElementById('calendar-container');
+//             if (calendarContainer) {
+//                 calendarContainer.innerHTML = `<p class="p-4 bg-yellow-100 text-yellow-800 rounded-lg">No crop calendar available for ${cropName}.</p>`;
+//             }
+//         }
+//     }
+    
+//     function renderCropCalendar(activities, initialSowingDate) {
+//         const calendarContainer = document.getElementById('calendar-container');
+//         if (!calendarContainer) return;
+
+//         let calendarHTML = `
+//             <div class="bg-white p-6 rounded-2xl shadow-lg">
+//                 <h3 class="text-xl font-semibold mb-4">Your Crop Calendar for ${farmerData.farmDetails[farmerData.farmDetails.length - 1].mainCrop}</h3>
+//                 <div class="mb-4">
+//                     <label for="sowing-date" class="block text-sm font-medium text-gray-700">Change Sowing Date:</label>
+//                     <input type="date" id="sowing-date" class="mt-1 block w-full md:w-1/3 p-2 border border-gray-300 rounded-md shadow-sm">
+//                 </div>
+//                 <div id="calendar-activities" class="space-y-4"></div>
+//             </div>
+//         `;
+//         calendarContainer.innerHTML = calendarHTML;
+        
+//         const dateInput = document.getElementById('sowing-date');
+//         const activitiesContainer = document.getElementById('calendar-activities');
+
+//         function updateCalendarView(currentSowingDate) {
+//             let activitiesHTML = '';
+//             activities.forEach(activity => {
+//                 const startDate = new Date(currentSowingDate);
+//                 startDate.setDate(startDate.getDate() + activity.start_day);
+
+//                 const endDate = new Date(currentSowingDate);
+//                 endDate.setDate(endDate.getDate() + activity.end_day);
+
+//                 const today = new Date();
+//                 today.setHours(0, 0, 0, 0);
+//                 startDate.setHours(0, 0, 0, 0);
+//                 endDate.setHours(0, 0, 0, 0);
+                
+//                 const isActive = today >= startDate && today <= endDate;
+
+//                 activitiesHTML += `
+//                     <div class="p-4 rounded-lg ${isActive ? 'bg-green-100 border-l-4 border-green-500' : 'bg-gray-50'}">
+//                         <div class="flex justify-between items-center">
+//                             <p class="font-bold">${activity.stage}</p>
+//                             <p class="text-sm text-gray-600">${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}</p>
+//                         </div>
+//                         <p class="mt-2 text-sm">${activity.description}</p>
+//                         <p class="mt-1 text-sm font-semibold text-red-600">${activity.critical_info || ''}</p>
+//                     </div>
+//                 `;
+//             });
+//             activitiesContainer.innerHTML = activitiesHTML;
+//         }
+
+//         dateInput.valueAsDate = initialSowingDate;
+//         updateCalendarView(initialSowingDate);
+        
+//         dateInput.addEventListener('change', (e) => {
+//             if (e.target.value) {
+//                 updateCalendarView(new Date(e.target.value));
+//             }
+//         });
+//     }
+
+//     // --- NEW Function to Fetch and Render Weather ---
+//     async function fetchAndRenderWeather(location) {
+//         const weatherContainer = document.getElementById('weather-container');
+//         if (!weatherContainer) return;
+
+//         weatherContainer.innerHTML = '<p class="text-gray-500">Loading weather...</p>';
+
+//         try {
+//             const response = await fetch('/api/get-weather', {
+//                 method: 'POST',
+//                 headers: { 'Content-Type': 'application/json' },
+//                 body: JSON.stringify({ location })
+//             });
+//             if (!response.ok) throw new Error('Failed to fetch weather');
+
+//             const forecastData = await response.json();
+            
+//             let weatherHtml = '<h3 class="font-semibold mb-2">4-Day Forecast</h3>';
+//             forecastData.forEach(day => {
+//                 const date = new Date(day.dt * 1000).toLocaleDateString();
+//                 const temp = Math.round(day.main.temp);
+//                 const description = day.weather[0].description;
+//                 const iconUrl = `http://openweathermap.org/img/wn/${day.weather[0].icon}@2x.png`;
+                
+//                 weatherHtml += `
+//                     <div class="flex items-center justify-between p-3 rounded-xl bg-gray-100 mb-2">
+//                         <div class="flex items-center">
+//                             <img src="${iconUrl}" alt="${description}" class="w-12 h-12 mr-2"/>
+//                             <div>
+//                                 <p class="font-bold">${date}</p>
+//                                 <p class="text-sm text-gray-600">${description}</p>
+//                             </div>
+//                         </div>
+//                         <p class="font-bold text-lg">${temp}°C</p>
+//                     </div>
+//                 `;
+//             });
+//             weatherContainer.innerHTML = weatherHtml;
+
+//         } catch (error) {
+//             weatherContainer.innerHTML = `<p class="text-red-500">Error loading weather data.</p>`;
+//         }
+//     }
+
+//     // --- Sidebar Toggle Logic ---
+//     menuToggleBtn.addEventListener('click', () => {
+//         leftSidebar.classList.toggle('-ml-64');
+//     });
+    
+//     function toggleRightSidebar() {
+//         rightSidebar.classList.toggle('translate-x-full');
+//         overlay.classList.toggle('hidden', rightSidebar.classList.contains('translate-x-full'));
+//     }
+
+//     profileToggleBtn.addEventListener('click', toggleRightSidebar);
+//     overlay.addEventListener('click', () => {
+//         if (!rightSidebar.classList.contains('translate-x-full')) toggleRightSidebar();
+//     });
+    
+//     initializeDashboard();
+// });

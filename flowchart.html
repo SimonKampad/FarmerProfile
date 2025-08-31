@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishi Sakhi: AI Farming Assistant Process Flow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Earthy Harmony -->
+    <!-- Application Structure Plan: The application is designed as a single-page, vertical-scrolling infographic that visualizes the Krishi Sakhi system's process flow. It is broken down into four logical, thematic sections: 1. Onboarding, 2. Interaction, 3. AI Core, and 4. Advisory. This structure was chosen because it mirrors the user and data journey, making a complex technical system easy to understand for a non-technical audience (like government officials reviewing the proposal). The flow is linear and guided by visual cues, prioritizing clarity and educational value over complex, non-linear exploration. -->
+    <!-- Visualization & Content Choices: Report Info: The entire system architecture. -> Goal: Organize & Explain. -> Viz/Presentation Method: A custom-built flowchart using HTML divs and Tailwind CSS. -> Interaction: Hover effects on blocks and tooltips (via Vanilla JS) to provide additional detail on technical components without cluttering the main view. -> Justification: This method provides maximum design control, is lightweight, and perfectly suited for creating a clear, static diagram with simple interactivity. It avoids unnecessary libraries like Chart.js for a non-data-chart visualization. The core components (User, App, APIs, LLM, Database) are represented as distinct visual blocks connected by arrows to show data flow. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #4A4A4A;
+        }
+        .flow-card {
+            background-color: white;
+            border: 1px solid #EAEAEA;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .flow-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        .flow-connector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 60px;
+            width: 100%;
+        }
+        .flow-connector::after {
+            content: '↓';
+            font-size: 2.5rem;
+            color: #9CA3AF;
+        }
+        .horizontal-connector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            margin: 0 8px;
+        }
+        .horizontal-connector::after {
+            content: '';
+            width: 100%;
+            height: 2px;
+            background-color: #D1D5DB;
+        }
+        .api-card { background-color: #E0F2FE; border-color: #7DD3FC; }
+        .llm-card { background-color: #FEE2E2; border-color: #FCA5A5; }
+        .db-card { background-color: #FEF3C7; border-color: #FDE047; }
+        .user-card { background-color: #DCFCE7; border-color: #86EFAC; }
+        .system-card { background-color: #F3E8FF; border-color: #D8B4FE; }
+        .tooltip {
+            position: absolute;
+            background-color: #1F2937;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            z-index: 50;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            max-width: 250px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div id="tooltip" class="tooltip"></div>
+
+    <div class="container mx-auto px-4 py-12 md:px-8">
+        <header class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-bold text-green-800 tracking-tight">Krishi Sakhi (कृषि सखी)</h1>
+            <p class="mt-4 text-lg md:text-xl text-gray-600">An Interactive Process Flow for the AI-Powered Farming Assistant</p>
+        </header>
+
+        <!-- Section 1: Onboarding & Profiling -->
+        <section id="onboarding" class="mb-16">
+            <h2 class="text-2xl font-semibold text-center mb-2 text-green-700">Phase 1: Onboarding & Profiling</h2>
+            <p class="text-center text-gray-500 mb-10 max-w-3xl mx-auto">The journey begins by creating a unique digital identity for each farmer and their farm. This foundational data is crucial for providing truly personalized advice.</p>
+            <div class="flex flex-col items-center">
+                <div class="flow-card user-card p-6 rounded-xl w-full max-w-md text-center"
+                     data-tooltip="The farmer initiates the process by signing up on the mobile app or web portal.">
+                    <div class="text-4xl mb-2">🧑‍🌾</div>
+                    <h3 class="font-bold text-lg">Farmer Signs Up</h3>
+                    <p class="text-sm text-gray-600">Provides basic personal and contact information.</p>
+                </div>
+                <div class="flow-connector"></div>
+                <div class="flow-card system-card p-6 rounded-xl w-full max-w-2xl">
+                     <h3 class="font-bold text-lg text-center mb-4">Farm Profiling</h3>
+                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+                         <div class="p-3 bg-purple-100 rounded-lg" data-tooltip="GPS is used to get precise farm coordinates for hyper-local weather and soil data.">
+                             <span class="text-2xl">📍</span>
+                             <p class="text-sm font-medium">Location</p>
+                         </div>
+                         <div class="p-3 bg-purple-100 rounded-lg" data-tooltip="Farmer provides the size of their land holding.">
+                            <span class="text-2xl">🏞️</span>
+                            <p class="text-sm font-medium">Land Size</p>
+                        </div>
+                        <div class="p-3 bg-purple-100 rounded-lg" data-tooltip="The primary crop being cultivated (e.g., Paddy, Brinjal).">
+                            <span class="text-2xl">🌱</span>
+                            <p class="text-sm font-medium">Crop & Soil Type</p>
+                        </div>
+                        <div class="p-3 bg-purple-100 rounded-lg" data-tooltip="Details about the irrigation method (e.g., Rain-fed, Well, Canal).">
+                            <span class="text-2xl">💧</span>
+                            <p class="text-sm font-medium">Irrigation</p>
+                        </div>
+                     </div>
+                </div>
+                <div class="flow-connector"></div>
+                <div class="flow-card db-card p-6 rounded-xl w-full max-w-md text-center"
+                     data-tooltip="All profile information is securely stored in a structured database, creating a unique record for the farmer and their farm.">
+                    <div class="text-4xl mb-2">🗄️</div>
+                    <h3 class="font-bold text-lg">Farmer Profile Database</h3>
+                    <p class="text-sm text-gray-600">Secure storage of all farmer and farm data.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Interaction & Data Logging -->
+        <section id="interaction" class="mb-16">
+            <h2 class="text-2xl font-semibold text-center mb-2 text-green-700">Phase 2: Interaction & Data Logging</h2>
+            <p class="text-center text-gray-500 mb-10 max-w-3xl mx-auto">Farmers interact with the assistant in their natural language (Malayalam) to ask questions and log their daily activities. Each interaction enriches the system's understanding.</p>
+            <div class="flex flex-col items-center">
+                <div class="flow-card user-card p-6 rounded-xl w-full max-w-md text-center"
+                     data-tooltip="Farmers can speak or type in Malayalam. For example: 'ഇന്ന് പയറിന് വെള്ളം ഒഴിച്ചു' (Today I watered the beans).">
+                    <div class="text-4xl mb-2">🗣️/✍️</div>
+                    <h3 class="font-bold text-lg">Farmer Interacts (Voice/Text)</h3>
+                    <p class="text-sm text-gray-600">Logs activities or asks for advice in Malayalam.</p>
+                </div>
+                <div class="flow-connector"></div>
+                <div class="flow-card system-card p-6 rounded-xl w-full max-w-2xl text-center"
+                    data-tooltip="The app's interface captures the input and sends it for processing.">
+                    <h3 class="font-bold text-lg mb-4">App Ingestion Layer</h3>
+                    <div class="flex items-center justify-center">
+                        <div class="p-4 bg-purple-100 rounded-lg" data-tooltip="An API like Google Speech-to-Text converts spoken Malayalam into text.">
+                            <p class="font-medium">Voice-to-Text API</p>
+                        </div>
+                        <div class="mx-4 text-2xl text-gray-400">→</div>
+                        <div class="p-4 bg-purple-100 rounded-lg" data-tooltip="Natural Language Processing (NLP) models identify key intents and entities (e.g., 'watered', 'beans').">
+                            <p class="font-medium">NLP Processing</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flow-connector"></div>
+                <div class="flow-card db-card p-6 rounded-xl w-full max-w-md text-center"
+                     data-tooltip="The structured data from the interaction (e.g., 'Activity: Irrigation, Crop: Beans, Date: Today') is stored.">
+                    <div class="text-4xl mb-2">📝</div>
+                    <h3 class="font-bold text-lg">Activity Log Database</h3>
+                    <p class="text-sm text-gray-600">A timestamped record of all farm activities is created.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: AI Core -->
+        <section id="ai-core" class="mb-16">
+            <h2 class="text-2xl font-semibold text-center mb-2 text-green-700">Phase 3: The AI Core (Analysis Engine)</h2>
+            <p class="text-center text-gray-500 mb-10 max-w-3xl mx-auto">This is the brain of the system. It aggregates the farmer's personal data with real-time external information to generate hyper-personalized insights.</p>
+            <div class="bg-white border border-gray-200 rounded-2xl p-8 shadow-inner">
+                <div class="flex flex-col lg:flex-row items-center justify-center gap-8">
+                    <!-- Left side: Data Inputs -->
+                    <div class="flex flex-col gap-4 w-full lg:w-1/3">
+                        <div class="flow-card db-card p-4 rounded-lg text-center" data-tooltip="Retrieves the farmer's location, crop type, soil, etc.">
+                            <h4 class="font-semibold">Farmer & Farm Profile</h4>
+                        </div>
+                        <div class="flow-card db-card p-4 rounded-lg text-center" data-tooltip="Pulls the history of all logged activities like sowing, irrigation, and pest control.">
+                            <h4 class="font-semibold">Activity Logs</h4>
+                        </div>
+                    </div>
+
+                    <!-- Center: Arrow -->
+                    <div class="text-4xl text-gray-400 transform rotate-90 lg:rotate-0">→</div>
+                    
+                    <!-- Middle: LLM -->
+                    <div class="flow-card llm-card p-8 rounded-xl w-full lg:w-auto text-center flex-shrink-0"
+                         data-tooltip="A Large Language Model (e.g., Gemini) acts as the central reasoning engine. It synthesizes all incoming data to create a contextual response.">
+                        <div class="text-5xl mb-3">🧠</div>
+                        <h3 class="font-bold text-2xl">AI Knowledge Engine (LLM)</h3>
+                        <p class="text-sm text-gray-600">Synthesizes all data for context</p>
+                    </div>
+
+                    <!-- Right side: External APIs -->
+                     <div class="text-4xl text-gray-400 transform rotate-90 lg:rotate-0">←</div>
+                     <div class="grid grid-cols-2 gap-4 w-full lg:w-1/3">
+                        <div class="flow-card api-card p-3 rounded-lg text-center" data-tooltip="Fetches hyper-local weather forecasts (rain, temperature, humidity).">
+                            <h4 class="font-semibold text-sm">Weather API</h4>
+                        </div>
+                        <div class="flow-card api-card p-3 rounded-lg text-center" data-tooltip="Provides alerts on pest/disease outbreaks reported in the vicinity.">
+                            <h4 class="font-semibold text-sm">Pest Data API</h4>
+                        </div>
+                        <div class="flow-card api-card p-3 rounded-lg text-center" data-tooltip="Provides real-time market prices for the farmer's crop.">
+                            <h4 class="font-semibold text-sm">Market Price API</h4>
+                        </div>
+                        <div class="flow-card api-card p-3 rounded-lg text-center" data-tooltip="Tracks deadlines and eligibility for government agriculture schemes.">
+                            <h4 class="font-semibold text-sm">Govt. Schemes API</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Personalized Advisory -->
+        <section id="advisory">
+            <h2 class="text-2xl font-semibold text-center mb-2 text-green-700">Phase 4: Personalized Advisory & Alerts</h2>
+            <p class="text-center text-gray-500 mb-10 max-w-3xl mx-auto">The final step is delivering the synthesized, actionable advice back to the farmer in a simple, timely, and understandable format.</p>
+            <div class="flex flex-col items-center">
+                 <div class="flow-card llm-card p-6 rounded-xl w-full max-w-2xl text-center"
+                     data-tooltip="The LLM generates a natural language response based on the complete context.">
+                    <h3 class="font-bold text-lg">AI Generates Response</h3>
+                </div>
+                <div class="flow-connector"></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl">
+                    <div class="flow-card user-card p-6 rounded-xl text-center" data-tooltip="For direct questions, the app provides an immediate, contextual answer.">
+                         <div class="text-4xl mb-2">💬</div>
+                         <h3 class="font-bold text-lg">On-Demand Advisory</h3>
+                         <p class="text-sm text-gray-600 mt-2 bg-green-100 p-2 rounded">"Pest outbreak reported nearby—inspect your brinjal crop for whiteflies."</p>
+                    </div>
+                    <div class="flow-card user-card p-6 rounded-xl text-center" data-tooltip="The system sends proactive alerts via push notifications or SMS.">
+                        <div class="text-4xl mb-2">🔔</div>
+                        <h3 class="font-bold text-lg">Proactive Alerts & Reminders</h3>
+                        <p class="text-sm text-gray-600 mt-2 bg-green-100 p-2 rounded">"Heavy rain expected in 24 hours. Avoid spraying pesticides today."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tooltipEl = document.getElementById('tooltip');
+            const cards = document.querySelectorAll('[data-tooltip]');
+
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', (e) => {
+                    const tooltipText = card.getAttribute('data-tooltip');
+                    if (tooltipText) {
+                        tooltipEl.textContent = tooltipText;
+                        tooltipEl.style.opacity = '1';
+                    }
+                });
+
+                card.addEventListener('mousemove', (e) => {
+                    tooltipEl.style.left = `${e.pageX + 15}px`;
+                    tooltipEl.style.top = `${e.pageY + 15}px`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    tooltipEl.style.opacity = '0';
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

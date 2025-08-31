@@ -1,0 +1,11 @@
+body {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* --- Hamburger Menu Transition --- */
+.sidebar {
+    transition: margin-left 0.3s ease-in-out;
+}
+.-ml-64 {
+    margin-left: -16rem; /* 16rem = w-64 */
+}
